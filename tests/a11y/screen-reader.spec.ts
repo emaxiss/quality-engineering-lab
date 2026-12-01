@@ -17,18 +17,6 @@ async function expectStructure(page: Page): Promise<void> {
   expect(skippedLevels(outline), "no heading skips a level").toEqual([]);
 }
 
-/** Resolves once the app has prefetched the page at `path` for a client-side visit. */
-function prefetchOf(page: Page, path: string): Promise<unknown> {
-  return page.waitForResponse((response) => {
-    const headers = response.request().headers();
-    return (
-      new URL(response.url()).pathname === path &&
-      headers["next-router-prefetch"] === "1" &&
-      headers["next-router-segment-prefetch"] === undefined
-    );
-  });
-}
-
 test.describe("screen reader structure, signed out", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -74,18 +62,19 @@ test.describe("screen reader structure, signed in", () => {
 
 test.describe("screen reader announcements", () => {
   test("moving between pages announces the new page title", async ({ page, homePage, appShell }) => {
-    // The title streams in after the page content. A click before the link is prefetched
-    // announced nothing in 3 of 5 runs, so this waits for both prefetches and checks the announcer.
-    const prefetched = Promise.all(["/applications", "/settings"].map((path) => prefetchOf(page, path)));
+    // Links are followed as soon as the page is usable, before they are prefetched: that is when the
+    // title arrives after the page content.
     await homePage.goto();
     await homePage.expectLoaded();
-    await prefetched;
 
     await appShell.goTo("Applications");
     await expect(page.getByRole("alert")).toHaveText("Applications · RoleQueue");
 
     await appShell.goTo("Settings");
     await expect(page.getByRole("alert")).toHaveText("Settings · RoleQueue");
+
+    await page.goBack();
+    await expect(page.getByRole("alert")).toHaveText("Applications · RoleQueue");
   });
 
   test("a search announces how many applications match", async ({ applicationsPage, applicationsApi }) => {
