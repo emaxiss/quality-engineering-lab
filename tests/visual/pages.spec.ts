@@ -1,5 +1,6 @@
 import { devices, type Page } from "@playwright/test";
 import { expect, test } from "@/fixtures/test";
+import { env } from "@/config/env";
 import { account, applications } from "@/visual/data";
 import { waitForAnimations } from "@/support/animations";
 import { stubApi } from "@/visual/stub-api";
@@ -17,6 +18,9 @@ async function expectScreenshot(page: Page, name: string) {
       }
     }
   }, account.email);
+  // A swap that finds nothing would put the real email in a committed image: fail before the shot.
+  const shown = await page.locator("body").innerText();
+  expect(shown.includes(env.userEmail), "the signed-in account's email is still shown").toBe(false);
   await waitForAnimations(page);
   await expect(page).toHaveScreenshot(name, { fullPage: true });
 }
