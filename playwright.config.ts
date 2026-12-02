@@ -98,6 +98,19 @@ export default defineConfig({
           { name: "migration-verify", testMatch: /migration\/verify\.spec\.ts/, dependencies: ["setup"] },
         ]
       : []),
+    // Holds one session past its access token's expiry, so a run takes over an hour. Own sign-in,
+    // no retries: a retry would wait another hour. Only defined for its script and weekly workflow.
+    ...(process.env.SESSION_EXPIRY
+      ? [
+          {
+            name: "session-expiry",
+            testMatch: /session\/.*\.spec\.ts/,
+            retries: 0,
+            timeout: 75 * 60_000,
+            use: { ...devices["Desktop Chrome"] },
+          },
+        ]
+      : []),
     ...browserProjects.map(({ name, device }) => ({
       name,
       testMatch: /ui\/.*\.spec\.ts/,
