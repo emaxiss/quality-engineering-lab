@@ -26,6 +26,16 @@ Full user journeys beyond the happy paths, each on its own records. Every flow c
 | `ui/dates-time-zones.spec.ts` | Applied and follow-up dates picked in a browser at UTC+14 or UTC-11 show the same days when reopened there; the same days show in the other zone and the API holds them as those days |
 | `ui/add-form-phone.spec.ts` | On a 390 x 844 touch screen, the Add form fits without sideways scrolling, every control is on screen and at least 24 x 24 pixels, and a tapped-in application saves. Field text is at least 16px, so Safari on iPhone does not zoom in on focus |
 
+## Session expiry
+
+An access token expires an hour after sign-in. `session/session-expiry.spec.ts` signs in once through the API, which returns a bearer token and sets the browser's session cookie, opens the applications page and leaves it open until 90 seconds past the token's expiry. Then:
+
+- the expired token alone is refused with `401 UNAUTHORIZED`;
+- the tab that stayed open still adds an application, with no new sign-in;
+- loading another page keeps the user signed in.
+
+A run takes just over an hour, so it is not part of `pnpm test`. It runs weekly and on demand (`.github/workflows/session-expiry.yml`, `pnpm test:session-expiry` locally), never at the same time as the nightly, and without retries.
+
 ## API suite
 
 | Spec | Covers |
