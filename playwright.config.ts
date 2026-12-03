@@ -111,6 +111,9 @@ export default defineConfig({
           },
         ]
       : []),
+    // Reaches the live sign-in limits, which blocks sign-in from this machine for up to 15 minutes.
+    // No retries: a retry starts inside the spent window. Only defined for its script and workflow.
+    ...(process.env.RATE_LIMITS ? [{ name: "rate-limits", testMatch: /limits\/.*\.spec\.ts/, retries: 0 }] : []),
     ...browserProjects.map(({ name, device }) => ({
       name,
       testMatch: /ui\/.*\.spec\.ts/,

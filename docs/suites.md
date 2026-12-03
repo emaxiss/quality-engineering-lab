@@ -36,6 +36,16 @@ An access token expires an hour after sign-in. `session/session-expiry.spec.ts` 
 
 A run takes just over an hour, so it is not part of `pnpm test`. It runs weekly and on demand (`.github/workflows/session-expiry.yml`, `pnpm test:session-expiry` locally), never at the same time as the nightly, and without retries.
 
+## Rate limits
+
+Sign-in allows 10 wrong passwords per email and 20 requests per IP, each per 15 minutes. `limits/rate-limits.spec.ts` uses no account, only random emails that were never registered:
+
+- ten wrong passwords for one email answer `401 INVALID_CREDENTIALS`, the eleventh `429 RATE_LIMITED` with a `Retry-After` inside the window;
+- the same email in capitals is refused too, while another email still gets `401`;
+- requests that each claim a different client IP in `X-Forwarded-For` still reach the per-IP limit, so the header cannot be used to get around it.
+
+Reaching the limits blocks sign-in from that machine for up to 15 minutes, so it is not part of `pnpm test`. It runs weekly and on demand on its own runner (`.github/workflows/rate-limits.yml`, `pnpm test:rate-limits` locally), without retries.
+
 ## API suite
 
 | Spec | Covers |
