@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { APIResponse } from "@playwright/test";
-import { expectApiError } from "@/api/assertions";
+import { expectApiError, expectRateLimited } from "@/api/assertions";
 import { AuthEndpoint } from "@/api/endpoints/auth.endpoint";
 import { expect, test } from "@/fixtures/test";
 
@@ -16,13 +15,6 @@ const unregisteredEmail = () => `nobody-${randomUUID()}@example.com`;
 // Addresses reserved for documentation (TEST-NET-3), one per request.
 const fakeIp = (n: number) => `203.0.113.${n}`;
 
-async function expectRateLimited(response: APIResponse): Promise<void> {
-  await expectApiError(response, 429, "RATE_LIMITED");
-  const retryAfter = Number(response.headers()["retry-after"]);
-  expect(retryAfter, "Retry-After is the seconds left in the window").toBeGreaterThan(0);
-  expect(retryAfter).toBeLessThanOrEqual(WINDOW_SECONDS);
-}
-
 test.describe("sign-in rate limits", () => {
   // The second test counts on the first having spent part of this IP's budget.
   test.describe.configure({ mode: "serial" });
@@ -34,8 +26,8 @@ test.describe("sign-in rate limits", () => {
     for (let attempt = 1; attempt <= EMAIL_LIMIT; attempt++) {
       await expectApiError(await auth.login(email, WRONG_PASSWORD), 401, "INVALID_CREDENTIALS");
     }
-    await expectRateLimited(await auth.login(email, WRONG_PASSWORD));
-    await expectRateLimited(await auth.login(email.toUpperCase(), WRONG_PASSWORD));
+    await expectRateLimited(await auth.login(email, WRONG_PASSWORD), WINDOW_SECONDS);
+    await expectRateLimited(await auth.login(email.toUpperCase(), WRONG_PASSWORD), WINDOW_SECONDS);
     await expectApiError(await auth.login(unregisteredEmail(), WRONG_PASSWORD), 401, "INVALID_CREDENTIALS");
   });
 
@@ -61,6 +53,7 @@ test.describe("sign-in rate limits", () => {
     ]);
     await expectRateLimited(
       await request.post("/api/v1/auth/login", { data: {}, headers: { "X-Forwarded-For": fakeIp(IP_LIMIT + 2) } }),
+      WINDOW_SECONDS,
     );
   });
 });

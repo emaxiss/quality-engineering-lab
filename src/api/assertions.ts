@@ -39,6 +39,15 @@ export async function expectApiError(response: APIResponse, status: number, code
   return error;
 }
 
+/** Asserts a 429 whose Retry-After falls inside the limit's window, and returns it in seconds. */
+export async function expectRateLimited(response: APIResponse, windowSeconds: number): Promise<number> {
+  await expectApiError(response, 429, "RATE_LIMITED");
+  const retryAfter = Number(response.headers()["retry-after"]);
+  expect(retryAfter, "Retry-After is the seconds left in the window").toBeGreaterThan(0);
+  expect(retryAfter).toBeLessThanOrEqual(windowSeconds);
+  return retryAfter;
+}
+
 /** Asserts the status code and the content type, and returns the body validated against `schema`. */
 export async function expectJson<T extends z.ZodType>(
   response: APIResponse,

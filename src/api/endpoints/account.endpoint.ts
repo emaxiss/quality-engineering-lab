@@ -13,6 +13,14 @@ export class AccountEndpoint {
     return this.request.patch("/api/v1/account", { data: changes });
   }
 
+  changePassword(body: { currentPassword: string; newPassword: string }): Promise<APIResponse> {
+    return this.request.post("/api/v1/account/password", { data: body });
+  }
+
+  delete(body: { confirm: string; password: string }): Promise<APIResponse> {
+    return this.request.delete("/api/v1/account", { data: body });
+  }
+
   export(format: ExportFormat): Promise<APIResponse> {
     return this.request.get("/api/v1/account/export", { params: { format } });
   }
