@@ -72,6 +72,14 @@ export const sessionSchema = z.strictObject({
   session: z.strictObject({ accessToken: z.string().min(1), expiresAt: z.int().positive() }),
 });
 
+export const signupSchema = z.strictObject({
+  user: sessionSchema.shape.user,
+  session: sessionSchema.shape.session.nullable(),
+  requiresEmailConfirmation: z.boolean(),
+});
+
+export const passwordChangeSchema = z.strictObject({ session: sessionSchema.shape.session.nullable() });
+
 export const accountSchema = z.strictObject({
   id: z.uuid(),
   email: z.email(),
@@ -114,6 +122,8 @@ export const dashboardSummarySchema = z.strictObject({
 export const applicationResponse = envelope(applicationSchema);
 export const applicationListResponse = listEnvelope(applicationSchema);
 export const sessionResponse = envelope(sessionSchema);
+export const signupResponse = envelope(signupSchema);
+export const passwordChangeResponse = envelope(passwordChangeSchema);
 export const accountResponse = envelope(accountSchema);
 export const healthResponse = envelope(healthSchema);
 export const dashboardSummaryResponse = envelope(dashboardSummarySchema);

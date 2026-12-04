@@ -34,12 +34,13 @@ More in [Findings and decisions](docs/findings.md).
 | **Authorization** | Cross-account reads, searches, exports, updates and deletes must answer 404 and leave the owner's record unchanged | `tests/api/isolation.spec.ts` |
 | **Security** | OWASP Top 10 checks: mass assignment, forged tokens, CSV formula injection, cross-site writes, cookie flags, security headers, open redirect, stored script injection through the UI | `tests/api/security.spec.ts` |
 | **Session expiry** | A weekly run holds a session past its token's hour: the expired token is refused, the open tab keeps saving, and a page load stays signed in | `tests/session/` |
+| **Account lifecycle** | A weekly run takes a throwaway account from sign-up to deletion: password change ends the old token, password checks are limited, deletion ends the login | `tests/account/` |
 | **Rate limits** | A weekly run reaches the sign-in limits with unregistered emails: per email in any letter case, and per IP even with a faked `X-Forwarded-For` | `tests/limits/` |
 | **Contract testing** | Pact v4 consumer contract, verified against the live API with state handlers | `tests/contract/` |
 | **Accessibility** | axe scans against WCAG 2.2 AA with a known-issue list that cannot go stale, plus keyboard-only flows and screen reader checks (landmarks, heading outline, live announcements) | `tests/a11y/`, `tests/ui/keyboard.spec.ts` |
 | **Performance** | k6 profiles in TypeScript: a smoke run against production every night with per-endpoint thresholds, and a load profile for non-production deployments that refuses production | `perf/`, [docs](docs/performance.md) |
 | **Database migrations** | Seed and snapshot before a release, verify every record after it | `tests/migration/` |
-| **CI quality gates** | Types, type-aware ESLint and Prettier on every pull request, the full suite nightly, session expiry and rate limits weekly against production, CodeQL | `.github/workflows/` |
+| **CI quality gates** | Types, type-aware ESLint and Prettier on every pull request, the full suite nightly, session expiry, account lifecycle and rate limits weekly against production, CodeQL | `.github/workflows/` |
 
 ## Latest run
 
@@ -53,7 +54,7 @@ Nightly run of 2026-10-07 against production. Every test creates uniquely named 
 
 ## Status
 
-**In place:** UI smoke suite, full UI flows (edit, archive, delete, search, filters, settings, exports), keyboard-only flows, screen reader checks, visual regression, API suite with response schemas, security checks, cross-user isolation, session expiry, sign-in rate limits, Pact contracts, k6 performance smoke, WCAG scans, database upgrade tests, pull request checks, and the nightly run against production with its report published.
+**In place:** UI smoke suite, full UI flows (edit, archive, delete, search, filters, settings, exports), keyboard-only flows, screen reader checks, visual regression, API suite with response schemas, security checks, cross-user isolation, session expiry, account lifecycle, sign-in rate limits, Pact contracts, k6 performance smoke, WCAG scans, database upgrade tests, pull request checks, and the nightly run against production with its report published.
 
 ## Quick start
 

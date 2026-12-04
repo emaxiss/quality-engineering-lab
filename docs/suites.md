@@ -36,6 +36,18 @@ An access token expires an hour after sign-in. `session/session-expiry.spec.ts` 
 
 A run takes just over an hour, so it is not part of `pnpm test`. It runs weekly and on demand (`.github/workflows/session-expiry.yml`, `pnpm test:session-expiry` locally), never at the same time as the nightly, and without retries.
 
+## Account lifecycle
+
+`account/account-lifecycle.spec.ts` follows a throwaway account from sign-up to deletion, through the API:
+
+- sign-up signs the account in at once; it starts with no applications, is not a demo, and saves one;
+- a wrong current password is a `400` field error, not a `401`, and the session keeps working;
+- a password change ends the old token and returns a new one; afterwards only the new password signs in;
+- password changes and deletion share 5 password checks per 15 minutes: the sixth is refused with `429`, even with the right password;
+- deletion needs `DELETE` typed out; once deleted, the token is refused and the login no longer works.
+
+The test spends the password-check budget, so it waits out the window before deleting the account (about 15 minutes in all). If it fails earlier, it still deletes the account. It is not part of `pnpm test`: it runs weekly and on demand (`.github/workflows/account-lifecycle.yml`, `pnpm test:account-lifecycle` locally), without retries, since a retry would sign up again.
+
 ## Rate limits
 
 Sign-in allows 10 wrong passwords per email and 20 requests per IP, each per 15 minutes. `limits/rate-limits.spec.ts` uses no account, only random emails that were never registered:

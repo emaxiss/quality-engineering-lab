@@ -111,6 +111,12 @@ export default defineConfig({
           },
         ]
       : []),
+    // Signs up a throwaway account and deletes it, waiting out the password-check window (15
+    // minutes) on the way. No retries: a retry would sign up again. Only defined for its script and
+    // weekly workflow.
+    ...(process.env.ACCOUNT_LIFECYCLE
+      ? [{ name: "account-lifecycle", testMatch: /account\/.*\.spec\.ts/, retries: 0, timeout: 25 * 60_000 }]
+      : []),
     // Reaches the live sign-in limits, which blocks sign-in from this machine for up to 15 minutes.
     // No retries: a retry starts inside the spent window. Only defined for its script and workflow.
     ...(process.env.RATE_LIMITS ? [{ name: "rate-limits", testMatch: /limits\/.*\.spec\.ts/, retries: 0 }] : []),

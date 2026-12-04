@@ -1,0 +1,32 @@
+name: Account lifecycle
+
+# Signs up a throwaway account, changes its password and deletes it, once a week and on demand.
+# The QE accounts are not used. A run waits out the 15-minute password-check window before the
+# deletion, and costs one sign-up from its runner.
+
+on:
+  schedule:
+    - cron: "0 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: account-lifecycle
+  cancel-in-progress: false
+
+jobs:
+  account-lifecycle:
+    name: Sign-up to deletion
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:account-lifecycle
